@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>니네 학교 내가 부숨 3-Match</title>
+<meta name="description" content="내 모교는 남기고, 가장 가까운 인근 학교부터 차례로 부수는 1인 3매치 퍼즐 캠페인!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="니네 학교 내가 부숨 3-Match 💥">
+<meta property="og:description" content="내 모교는 남기고, 가장 가까운 인근 학교부터 차례로 부수는 1인 3매치 퍼즐!">
+<meta property="og:url" content="https://hootups-lang.github.io/School-smashhhhh/">
+<meta property="og:image" content="https://hootups-lang.github.io/School-smashhhhh/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
 <style>
   /* ── 말랑 캐주얼 테마 (파스텔 스카이 · 젤리 사탕 퍼즐) ── */
   :root {
@@ -3302,6 +3310,14 @@
   }
 
   // [single] 100% 파괴 전용: 아직 남은(HP>0) 첫 건물을 자동 선택
+  // 받침 유무에 따라 조사를 붙인다 (예: 이청중학교는 남기고!, 이청송정중은 남기고!)
+  function josa(word, withBatchim, withoutBatchim) {
+    const s = String(word || '').replace(/\s+$/, '');
+    const code = s ? s.charCodeAt(s.length - 1) : 0;
+    const hasBatchim = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 !== 0;
+    return s + (hasBatchim ? withBatchim : withoutBatchim);
+  }
+
   function pickNaturalStage(s) {
     const next = s.stages.find(st => st.hp > 0);
     return next ? next.stage_num : 5;
@@ -6028,7 +6044,7 @@
         onboardModalEl.classList.remove('show');
         const firstTarget = getActiveSchool();
         const homeSchool = schools.find(s => s.id === homeSchoolId);
-        comboBadgeEl.textContent = `🔨 ${homeSchool ? homeSchool.name + '은 남기고! ' : ''}${firstTarget.name}부터 차례로 부숴버리자!`;
+        comboBadgeEl.textContent = `🔨 ${homeSchool ? josa(homeSchool.name, '은', '는') + ' 남기고! ' : ''}${firstTarget.name}부터 차례로 부숴버리자!`;
         renderAchHud();
         renderMode();
         renderMapPins();
