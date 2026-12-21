@@ -3689,6 +3689,18 @@
     return st.hp <= 0;
   }
 
+  // [fail-reset] 이동 수 소진(스테이지 실패): 깎인 체력을 다음 도전으로 승계하지 않고 건물 체력을 최대치(max_hp)로 초기화한다.
+  function resetStageHpOnFail(st) {
+    if (!st) return false;
+    const before = st.hp;
+    st.hp = st.max_hp;
+    return st.hp !== before;
+  }
+
+  function failSubText(st) {
+    return `체력이 최대치로 초기화됐어요 ${st.hp} / ${st.max_hp} · 다시 도전하면 처음부터!`;
+  }
+
   function checkMovesExhausted() {
     // 연쇄가 모두 끝난 뒤: 건물이 아직 안 끝났는데 남은 수가 0이면 입력을 잠그고 실패 오버레이
     if (!MOVES_ENABLED) return false;
@@ -3698,14 +3710,19 @@
     movesLocked = true;
     selected = null;
     dragStart = null;
+    // [fail-reset] 실패 즉시 체력 초기화 + 개인 localStorage 에 max_hp 로 저장 (새로고침·재방문에도 피해 승계 없음)
+    resetStageHpOnFail(st);
     overlayTitleEl.textContent = '⏱️ 이동 수 소진!';
     overlayTitleEl.className = 'overlay-title';
-    if (overlaySubEl) overlaySubEl.textContent = `남은 내구도 ${st.hp} / ${st.max_hp} · 다시 도전하면 이어서 해요`;
+    if (overlaySubEl) overlaySubEl.textContent = failSubText(st);
     overlayNextBtnEl.textContent = '🔄 다시 도전';
     overlayNextBtnEl.style.display = '';
     if (overlayShareBtnEl) overlayShareBtnEl.style.display = 'none';
     boardOverlayEl.classList.add('show');
-    comboBadgeEl.textContent = '⏱️ 이동 수를 다 썼어요! 다시 도전해 보세요!';
+    comboBadgeEl.textContent = '⏱️ 이동 수를 다 썼어요! 체력 초기화 · 다시 도전해 보세요!';
+    renderStage();
+    if (typeof schedulePlayerSave === 'function') schedulePlayerSave(true);
+    else if (typeof savePersonalState === 'function') savePersonalState();
     return true;
   }
 
@@ -4673,9 +4690,11 @@
       if (overlayShareBtnEl) overlayShareBtnEl.style.display = '';
       boardOverlayEl.classList.add('show');
     } else if (movesLocked) {
+      // [fail-reset] 실패 상태(새로고침 복원 포함)에서는 항상 최대 체력 기준으로 표시
+      if (st.hp < st.max_hp) st.hp = st.max_hp;
       overlayTitleEl.textContent = '⏱️ 이동 수 소진!';
       overlayTitleEl.className = 'overlay-title';
-      if (overlaySubEl) overlaySubEl.textContent = `남은 내구도 ${st.hp} / ${st.max_hp} · 다시 도전하면 이어서 해요`;
+      if (overlaySubEl) overlaySubEl.textContent = failSubText(st);
       overlayNextBtnEl.textContent = '🔄 다시 도전';
       overlayNextBtnEl.style.display = '';
       if (overlayShareBtnEl) overlayShareBtnEl.style.display = 'none';
@@ -5900,7 +5919,9 @@
 
   overlayNextBtnEl.addEventListener('click', () => {
     if (movesLocked) {
-      // [difficulty] 다시 도전: 이미 반영된 피해는 유지, 이동 수만 해당 단계 기본값으로 리셋
+      // [fail-reset] 다시 도전: 실패한 건물은 체력을 최대치로 초기화하고, 이동 수·보드도 새 판으로 처음부터 시작한다
+      const st = getActiveStage();
+      resetStageHpOnFail(st);
       movesLocked = false;
       movesLeft = stageMoves(activeStageNum);
       movesStageKey = `${activeSchoolId}:${activeStageNum}`;
@@ -5909,8 +5930,9 @@
       if (overlaySubEl) overlaySubEl.textContent = '';
       overlayNextBtnEl.style.display = 'none';
       boardOverlayEl.classList.remove('show');
-      comboBadgeEl.textContent = `🔄 다시 도전! 남은 수 ${movesLeft}`;
-      schedulePlayerSave(false);
+      renderStage();
+      startStageBoard(st, `🔄 다시 도전! 체력 초기화 · 남은 수 ${movesLeft}`);
+      schedulePlayerSave(true);
       return;
     }
     const s = getActiveSchool();
