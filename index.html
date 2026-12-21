@@ -1177,24 +1177,31 @@
     100% { transform: scale(0.12) rotate(10deg); opacity: 0; }
   }
 
+  /* [royal-design] 특수블록 방향/범위 표시는 박스·테두리 없는 작은 글자 + 흰색 헤일로만 */
   .sp-tag {
     position: absolute;
-    top: 2%;
-    right: 3%;
-    font-size: clamp(8px, 2.2vw, 11px);
+    right: 7%;
+    bottom: 1%;
+    font-size: clamp(9px, 2.4vw, 12px);
     font-weight: 800;
-    line-height: 1.35;
-    color: #ffffff;
-    background: rgba(18, 12, 40, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    border-radius: 999px;
-    padding: 0 4px;
+    line-height: 1.1;
+    color: #2d2445;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    text-shadow: 0 0 2px #ffffff, 0 0 4px #ffffff, 0 1px 0 #ffffff;
     pointer-events: none !important;
   }
 
-  /* [special-design] 특수주얼은 발생 타일 색과 무관한 독립 개체(전용 배경·발광 테두리·확대 아이콘) */
+  /* [royal-design] 특수블록은 배경 박스·외곽선 없이 투명 칸 위에 아이콘만 (그림자만 SVG 밖으로) */
+  .cell.sp-tile {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
   .cell.sp-tile .tsvg {
-    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.7)) drop-shadow(0 1px 4px rgba(20, 12, 50, 0.45));
+    filter: drop-shadow(0 2px 3px rgba(30, 18, 70, 0.40)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.9));
   }
 
   .hint-bar {
@@ -4051,11 +4058,11 @@
     ink = ink || '#2d2445';
     const rot = vertical ? 0 : 90;
     return `<g transform="rotate(${rot} 24 24)">
-        <path d="M24 3.5 C31.5 8.5 33.5 18 33.5 27 H14.5 C14.5 18 16.5 8.5 24 3.5 Z" fill="#fff8f0" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
-        <circle cx="24" cy="15" r="5" fill="#5fc0ff" stroke="${ink}" stroke-width="1.8"/>
+        <path d="M24 3.5 C31.5 8.5 33.5 18 33.5 27 H14.5 C14.5 18 16.5 8.5 24 3.5 Z" fill="#fffdf8" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="24" cy="15" r="5" fill="#42a5ff" stroke="${ink}" stroke-width="1.8"/>
         <circle cx="22.3" cy="13.4" r="1.7" fill="#ffffff" opacity=".9"/>
-        <path d="M14.5 21 L8.5 31 L15 28.5 Z" fill="#ff4d78" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M33.5 21 L39.5 31 L33 28.5 Z" fill="#ff4d78" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M14.5 21 L8.5 31 L15 28.5 Z" fill="#ff4d78" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M33.5 21 L39.5 31 L33 28.5 Z" fill="#ff4d78" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>
         <rect x="19.5" y="27" width="9" height="5.5" rx="2" fill="#ffb020" stroke="${ink}" stroke-width="2.2"/>
         <path d="M24 33 C27.5 36.5 28.5 41 24 46.5 C19.5 41 20.5 36.5 24 33 Z" fill="#ffd166" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>
         <path d="M24 36.5 C25.8 38.8 26 42 24 44.5 C22 42 22.2 38.8 24 36.5 Z" fill="#ff6a3d"/>
@@ -4066,67 +4073,43 @@
     ink = ink || '#2d2445';
     return `<path d="M31 11 C33.5 6.5 37 7 38.5 3.5" fill="none" stroke="${ink}" stroke-width="4.4" stroke-linecap="round"/>
       <path d="M31 11 C33.5 6.5 37 7 38.5 3.5" fill="none" stroke="#e3a25c" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="39.8" cy="3.4" r="4.2" fill="#ffe14d" stroke="${ink}" stroke-width="1.5"/>
+      <circle cx="39.8" cy="3.4" r="4.2" fill="#ffe14d" stroke="${ink}" stroke-width="1.6"/>
       <path d="M40.4 -0.6 L40.4 0.8 M44.6 3.4 L43.1 3.4 M37.2 0.1 L38.1 1.1" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="23" cy="28.5" r="15.5" fill="#dad5f0" stroke="${ink}" stroke-width="3.2"/>
-      <path d="M12 34 Q23 43.5 34 33 Q28 41 20 39.5 Q14 37.5 12 34 Z" fill="#8f87bf" opacity=".6"/>
-      <ellipse cx="17" cy="22.5" rx="5.4" ry="3.4" fill="#ffffff" opacity=".85" transform="rotate(-32 17 22.5)"/>
+      <circle cx="23" cy="28.5" r="15.5" fill="#a39bdb" stroke="${ink}" stroke-width="3.4"/>
+      <path d="M12 34 Q23 43.5 34 33 Q28 41 20 39.5 Q14 37.5 12 34 Z" fill="#655ba6" opacity=".75"/>
+      <ellipse cx="17" cy="22.5" rx="5.4" ry="3.4" fill="#ffffff" opacity=".9" transform="rotate(-32 17 22.5)"/>
       <rect x="25.5" y="9.5" width="9.5" height="7" rx="2.4" fill="#ffb020" stroke="${ink}" stroke-width="2.4" transform="rotate(28 29.7 12.7)"/>`;
   }
 
   function cGlyphMirror(ink) {
     ink = ink || '#2d2445';
-    return `<circle cx="24" cy="24" r="16.5" fill="#ffffff" stroke="${ink}" stroke-width="3"/>
-      <path d="M24 24 L24 7.5 A16.5 16.5 0 0 0 7.5 24 Z" fill="#bfd6ff"/>
-      <path d="M24 24 L24 7.5 A16.5 16.5 0 0 1 40.5 24 Z" fill="#ffd0e6"/>
-      <path d="M24 24 L7.5 24 A16.5 16.5 0 0 0 24 40.5 Z" fill="#d8c8ff"/>
-      <path d="M24 24 L40.5 24 A16.5 16.5 0 0 1 24 40.5 Z" fill="#c2f0e0"/>
-      <path d="M9 19 Q24 23.5 39 19" fill="none" stroke="#7a74d6" stroke-width="1.5"/>
-      <path d="M9 29 Q24 24.5 39 29" fill="none" stroke="#7a74d6" stroke-width="1.5"/>
-      <line x1="24" y1="7.5" x2="24" y2="40.5" stroke="#7a74d6" stroke-width="1.5"/>
-      <line x1="12.5" y1="12" x2="35.5" y2="36" stroke="#7a74d6" stroke-width="1.3"/>
-      <line x1="35.5" y1="12" x2="12.5" y2="36" stroke="#7a74d6" stroke-width="1.3"/>
-      <circle cx="24" cy="24" r="4.6" fill="#ffffff" opacity=".9"/>
-      <path d="M41 5 Q42 11 48 12 Q42 13 41 19 Q40 13 34 12 Q40 11 41 5 Z" fill="#fff7c9" stroke="${ink}" stroke-width="1.2"/>`;
+    return `<circle cx="24" cy="24" r="16.5" fill="#ffffff" stroke="${ink}" stroke-width="3.2"/>
+      <path d="M24 24 L24 7.5 A16.5 16.5 0 0 0 7.5 24 Z" fill="#4fa3ff"/>
+      <path d="M24 24 L24 7.5 A16.5 16.5 0 0 1 40.5 24 Z" fill="#ff7ab8"/>
+      <path d="M24 24 L7.5 24 A16.5 16.5 0 0 0 24 40.5 Z" fill="#9a7aff"/>
+      <path d="M24 24 L40.5 24 A16.5 16.5 0 0 1 24 40.5 Z" fill="#4fd8ac"/>
+      <path d="M9 19 Q24 23.5 39 19" fill="none" stroke="#5a52b8" stroke-width="1.6"/>
+      <path d="M9 29 Q24 24.5 39 29" fill="none" stroke="#5a52b8" stroke-width="1.6"/>
+      <line x1="24" y1="7.5" x2="24" y2="40.5" stroke="#5a52b8" stroke-width="1.6"/>
+      <line x1="12.5" y1="12" x2="35.5" y2="36" stroke="#5a52b8" stroke-width="1.3"/>
+      <line x1="35.5" y1="12" x2="12.5" y2="36" stroke="#5a52b8" stroke-width="1.3"/>
+      <circle cx="24" cy="24" r="4.6" fill="#ffffff" opacity=".95"/>
+      <path d="M41 5 Q42 11 48 12 Q42 13 41 19 Q40 13 34 12 Q40 11 41 5 Z" fill="#ffe14d" stroke="${ink}" stroke-width="1.3"/>`;
   }
-
-  /* ---------- 특수 타일 전용 팔레트 (발생 타일 색과 무관한 독립 개체 디자인) ---------- */
-  const SPJ_PAL = {
-    hrocket: { a: '#9fe8ff', b: '#3b7de6', c: '#132f86', lip: '#071a4d', ink: '#04102e', glow: '#9ff4ff' },
-    vrocket: { a: '#9fe8ff', b: '#3b7de6', c: '#132f86', lip: '#071a4d', ink: '#04102e', glow: '#9ff4ff' },
-    bomb: { a: '#ffb27a', b: '#e2483e', c: '#7a1622', lip: '#3d0a12', ink: '#2a0508', glow: '#ffd166' },
-    mirror: { a: '#ffd1ea', b: '#b79cff', c: '#64b8ff', lip: '#47398a', ink: '#221740', glow: '#ffffff' }
-  };
 
   /* ---------- 타일 전체 SVG (100x100) ---------- */
   function cTileSvg(t, sp) {
     const spIsSpecial = sp === 'hrocket' || sp === 'vrocket' || sp === 'bomb' || sp === 'mirror';
-    // [special-design] 특수주얼은 발생 타일 색(t0~t5)을 입히지 않고 전용 배경 + 확대 아이콘으로 그린다.
+    // [royal-design] 특수블록은 발생 타일 색(t0~t5)도, 사각 타일 베이스·배경·테두리도 없이
+    // 투명한 보드 칸 위에 아이콘(로켓·폭탄·미러볼) 자체만 크게 그린다.
     if (spIsSpecial) {
-      const q = SPJ_PAL[sp];
-      const gid = 'spg-' + sp;
-      const hid = 'sph-' + sp;
       let glyph;
-      if (sp === 'hrocket') glyph = cGlyphRocket(false, q.ink);
-      else if (sp === 'vrocket') glyph = cGlyphRocket(true, q.ink);
-      else if (sp === 'bomb') glyph = cGlyphBomb(q.ink);
-      else glyph = cGlyphMirror(q.ink);
-      const stops = sp === 'mirror'
-        ? `<stop offset="0" stop-color="#ffd1ea"/><stop offset=".35" stop-color="#c7b1ff"/><stop offset=".7" stop-color="#74c4ff"/><stop offset="1" stop-color="#8ff0c9"/>`
-        : `<stop offset="0" stop-color="${q.a}"/><stop offset=".5" stop-color="${q.b}"/><stop offset="1" stop-color="${q.c}"/>`;
-      return `<svg class="tsvg tsvg-special" viewBox="0 0 100 100" aria-hidden="true" focusable="false">`
-        + `<defs>`
-        + `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>`
-        + `<radialGradient id="${hid}" cx=".5" cy=".14" r=".66"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></radialGradient>`
-        + `</defs>`
-        + `<ellipse cx="50" cy="95.4" rx="41" ry="4.2" fill="#1a1038" opacity=".32"/>`
-        + `<rect x="5" y="8" width="90" height="88" rx="27" fill="${q.lip}" stroke="${q.ink}" stroke-width="3.2"/>`
-        + `<rect x="5" y="3" width="90" height="88" rx="27" fill="url(#${gid})" stroke="${q.ink}" stroke-width="4"/>`
-        + `<rect x="5" y="3" width="90" height="88" rx="27" fill="url(#${hid})"/>`
-        + `<rect x="10" y="8" width="80" height="78" rx="22" fill="none" stroke="${q.glow}" stroke-width="3" opacity=".92"/>`
-        + `<path d="M16 18 Q26 10 40 9" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".55"/>`
-        + `<g transform="translate(50,49) scale(1.40) translate(-24,-24)">${glyph}</g>`
-        + `<rect class="tsel" x="2.5" y="0.5" width="95" height="93" rx="29" fill="none"/>`
+      if (sp === 'hrocket') glyph = cGlyphRocket(false);
+      else if (sp === 'vrocket') glyph = cGlyphRocket(true);
+      else if (sp === 'bomb') glyph = cGlyphBomb();
+      else glyph = cGlyphMirror();
+      return `<svg class="tsvg tsvg-special tsvg-${sp}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">`
+        + `<g class="sp-glyph" transform="translate(50,50) scale(1.72) translate(-24,-24)">${glyph}</g>`
         + `</svg>`;
     }
     const idx = Math.max(0, Math.min(5, t));
@@ -4732,8 +4715,8 @@
     scorePillEl.textContent = `SCORE ${score}`;
 
     hintBarEl.textContent = st.stage_num === 5
-      ? '👑 매점 BOSS! 4매치🚀 · ㄱ/ㅜ자💣 · 5매치🪩 (특수블록끼리 스왑 시 합체폭발!)'
-      : '4매치 🚀로켓 · ㄱ/ㅜ자 💣폭탄 · 5매치 🪩미러볼 (특수블록끼리 스왑/더블탭 발동!)';
+      ? '👑 매점 BOSS! 특수블록 탭·스왑 발동 (4매치🚀·L/T자💣 5×5·5매치🪩·합체폭발!)'
+      : '특수블록 한 번 탭·스왑 발동! (4매치🚀·L/T자💣 5×5·5매치🪩)';
 
     const allDestroyed = s.stages.every(x => x.hp <= 0);
     if (overlayShareBtnEl) overlayShareBtnEl.style.display = 'none';
@@ -5318,6 +5301,24 @@
     setTimeout(() => el.remove(), 400);
   }
 
+  // [royal] 보드에서 가장 많은 '일반' 색(0~4) — 특수블록(색 독립)과 5단계 ⚠️ 함정 블록(color 5)은 후보에서 제외
+  function mostCommonNormalColor() {
+    const counts = [0, 0, 0, 0, 0];
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (specialGrid[r][c]) continue;
+        const col = grid[r][c];
+        if (col >= 0 && col < 5) counts[col] += 1;
+      }
+    }
+    let best = -1;
+    let bestN = 0;
+    for (let i = 0; i < 5; i++) {
+      if (counts[i] > bestN) { bestN = counts[i]; best = i; }
+    }
+    return bestN > 0 ? best : null;
+  }
+
   function expandSpecials(matched) {
     const queue = [];
     const triggered = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
@@ -5346,11 +5347,15 @@
       } else if (sp === 'vrocket') {
         for (let rr = 0; rr < SIZE; rr++) mark(rr, c);
       } else if (sp === 'bomb') {
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) mark(r + dr, c + dc);
+        // [royal] 폭탄(TNT) 반경 2칸 = 5×5 범위
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) mark(r + dr, c + dc);
       } else if (sp === 'mirror') {
-        const targetColor = Math.floor(Math.random() * 5);
-        for (let rr = 0; rr < SIZE; rr++) for (let cc = 0; cc < SIZE; cc++) {
-          if (grid[rr][cc] === targetColor) mark(rr, cc);
+        // [royal] 미러볼 = 보드에서 가장 많은 일반 색(0~4) 블록 전부 제거 (color 5 함정 제외)
+        const targetColor = mostCommonNormalColor();
+        if (targetColor !== null) {
+          for (let rr = 0; rr < SIZE; rr++) for (let cc = 0; cc < SIZE; cc++) {
+            if (!specialGrid[rr][cc] && grid[rr][cc] === targetColor) mark(rr, cc);
+          }
         }
       }
     }
@@ -5362,12 +5367,13 @@
     const hRuns = [];
     const vRuns = [];
 
+    // [royal] 특수블록은 색상 독립 개체 — 일반 3/4/5매치·L/T 교차 탐색에 끼지 못하고 "벽"으로 작동한다.
     for (let r = 0; r < SIZE; r++) {
       let c = 0;
       while (c < SIZE) {
-        const col = grid[r][c];
+        const col = specialGrid[r][c] ? -1 : grid[r][c];
         let end = c + 1;
-        while (col >= 0 && end < SIZE && grid[r][end] === col) end++;
+        while (col >= 0 && end < SIZE && !specialGrid[r][end] && grid[r][end] === col) end++;
         if (col >= 0 && end - c >= 3) {
           const cells = [];
           for (let k = c; k < end; k++) { matched[r][k] = true; directMatched[r][k] = true; cells.push([r, k]); }
@@ -5380,9 +5386,9 @@
     for (let c = 0; c < SIZE; c++) {
       let r = 0;
       while (r < SIZE) {
-        const col = grid[r][c];
+        const col = specialGrid[r][c] ? -1 : grid[r][c];
         let end = r + 1;
-        while (col >= 0 && end < SIZE && grid[end][c] === col) end++;
+        while (col >= 0 && end < SIZE && !specialGrid[end][c] && grid[end][c] === col) end++;
         if (col >= 0 && end - r >= 3) {
           const cells = [];
           for (let k = r; k < end; k++) { matched[k][c] = true; directMatched[k][c] = true; cells.push([k, c]); }
@@ -5509,7 +5515,7 @@
           (matchedMask && matchedMask[r][c] ? ' matched' : '');
         let tileHtml = cTileSvg(t, sp);
         if (sp === 'hrocket' || sp === 'vrocket' || sp === 'bomb') {
-          tileHtml += `<span class="sp-tag">${sp === 'bomb' ? '3×3' : (sp === 'hrocket' ? '↔' : '↕')}</span>`;
+          tileHtml += `<span class="sp-tag">${sp === 'bomb' ? '5×5' : (sp === 'hrocket' ? '↔' : '↕')}</span>`;
         }
         cell.innerHTML = tileHtml;
         if (matchedMask && matchedMask[r][c] && popBudget > 0) {
@@ -5570,7 +5576,8 @@
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
           if (res.matched[r][c]) {
-            if (grid[r][c] === 5 && res.directMatched[r][c]) revCount++;
+            if (specialGrid[r][c]) normalCount++; // [royal] 특수블록은 색과 무관하게 부순 블록 1칸으로 집계
+            else if (grid[r][c] === 5 && res.directMatched[r][c]) revCount++;
             else if (grid[r][c] < 5) normalCount++;
           }
         }
@@ -5660,8 +5667,8 @@
     const sp1 = specialGrid[r1][c1];
     const sp2 = specialGrid[r2][c2];
     if (!sp1 && !sp2) return false;
-    // [difficulty] 미러볼 또는 특수+특수 합체 스왑도 유효한 1수로 친다
-    if (sp1 === 'mirror' || sp2 === 'mirror' || (sp1 && sp2)) consumeMove();
+    // [royal] 특수블록이 낀 스왑은(합체든 일반 상대든) 항상 즉시 발동 + 정확히 1수 차감
+    consumeMove();
     if (sp1 && sp2) achStats.specialCombos += 1;
 
     const matched = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
@@ -5683,44 +5690,60 @@
       const or = sp1 === 'mirror' ? r2 : r1;
       const oc = sp1 === 'mirror' ? c2 : c1;
       const otherSp = specialGrid[or][oc];
-      const targetColor = (grid[or][oc] >= 0 && grid[or][oc] < 5) ? grid[or][oc] : Math.floor(Math.random() * 5);
       spawnSpecialFx('mirror', mr, mc);
       matched[mr][mc] = true;
       specialGrid[mr][mc] = null;
 
       if (otherSp === 'hrocket' || otherSp === 'vrocket') {
-        for (let r = 0; r < SIZE; r++) {
-          for (let c = 0; c < SIZE; c++) {
-            if (grid[r][c] === targetColor) {
-              specialGrid[r][c] = Math.random() < 0.5 ? 'hrocket' : 'vrocket';
-              matched[r][c] = true;
+        // [royal] 보드에서 가장 많은 일반 색(0~4) 블록 전부를 랜덤 방향 로켓으로 변신시킨 뒤 연쇄 발동
+        const targetColor = mostCommonNormalColor();
+        if (targetColor !== null) {
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+              if (!specialGrid[r][c] && grid[r][c] === targetColor) {
+                specialGrid[r][c] = Math.random() < 0.5 ? 'hrocket' : 'vrocket';
+                matched[r][c] = true;
+              }
             }
           }
         }
         matched[or][oc] = true;
         renderBoard();
-        comboBadgeEl.textContent = '🪩🚀 미러볼+로켓! 같은 색 전부 로켓 변신 연쇄 발사!!';
+        comboBadgeEl.textContent = '🪩🚀 미러볼+로켓! 최다 색 전부 로켓 변신 연쇄 발사!!';
         await sleep(190);
       } else if (otherSp === 'bomb') {
-        for (let r = 0; r < SIZE; r++) {
-          for (let c = 0; c < SIZE; c++) {
-            if (grid[r][c] === targetColor) {
-              specialGrid[r][c] = 'bomb';
-              matched[r][c] = true;
+        // [royal] 보드에서 가장 많은 일반 색(0~4) 블록 전부를 폭탄으로 변신시킨 뒤 연쇄 발동
+        const targetColor = mostCommonNormalColor();
+        if (targetColor !== null) {
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+              if (!specialGrid[r][c] && grid[r][c] === targetColor) {
+                specialGrid[r][c] = 'bomb';
+                matched[r][c] = true;
+              }
             }
           }
         }
         matched[or][oc] = true;
         renderBoard();
-        comboBadgeEl.textContent = '🪩💣 미러볼+폭탄! 같은 색 전부 폭탄 변신 연쇄 대폭발!!';
+        comboBadgeEl.textContent = '🪩💣 미러볼+폭탄! 최다 색 전부 폭탄 변신 연쇄 대폭발!!';
         await sleep(190);
       } else {
-        for (let r = 0; r < SIZE; r++) {
-          for (let c = 0; c < SIZE; c++) {
-            if (grid[r][c] === targetColor) matched[r][c] = true;
+        // Mirror + normal block: remove every normal block of the swapped block's colour.
+        // color === 5 (5단계 ⚠️ 함정 블록)면 지울 일반 색이 없다 → 피해 0 안내.
+        const normalColor = grid[or][oc];
+        if (normalColor >= 0 && normalColor < 5) {
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+              if (!specialGrid[r][c] && grid[r][c] === normalColor) matched[r][c] = true;
+            }
           }
+          comboBadgeEl.textContent = '🪩 미러볼 발동! 같은 색 블록 일괄 폭파!';
+        } else {
+          matched[or][oc] = true;
+          directMatched[or][oc] = true;
+          comboBadgeEl.textContent = '⚠️ 함정 블록! 미러볼이 지울 일반 색이 없어요 (피해 0)';
         }
-        comboBadgeEl.textContent = '🪩 미러볼 발동! 같은 색 블록 일괄 폭파!';
       }
 
       expandSpecials(matched);
@@ -5741,11 +5764,12 @@
         comboBadgeEl.textContent = '🚀🚀 크로스 로켓 합체 폭발!';
       } else if (sp1 === 'bomb' && sp2 === 'bomb') {
         spawnSpecialFx('bomb', r2, c2);
-        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        // [royal] 폭탄+폭탄 = 스왑 위치 기준 반경 4칸 대폭발
+        for (let dr = -4; dr <= 4; dr++) for (let dc = -4; dc <= 4; dc++) {
           const nr = r2 + dr, nc = c2 + dc;
           if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) matched[nr][nc] = true;
         }
-        comboBadgeEl.textContent = '💣💣 메가 5×5 대폭발!';
+        comboBadgeEl.textContent = '💣💣 메가 대폭발! (반경 4칸)';
       } else {
         spawnSpecialFx('hrocket', r2, c2);
         spawnSpecialFx('vrocket', r2, c2);
@@ -5763,7 +5787,16 @@
       return true;
     }
 
-    return false;
+    // Special + Normal -> 즉시 발동 (스왑이 끝난 특수블록 위치 기준, 되돌아가지 않음)
+    const sr = sp1 ? r1 : r2;
+    const sc = sp1 ? c1 : c2;
+    const sp = sp1 || sp2;
+    matched[sr][sc] = true;
+    if (sp === 'bomb') comboBadgeEl.textContent = '💣 폭탄 발동! 5×5 대폭발!';
+    else comboBadgeEl.textContent = '🚀 로켓 발동!';
+    expandSpecials(matched);
+    await resolveBoardLoop({ matched, directMatched, spawns: [], hasMatch: true });
+    return true;
   }
 
   async function trySwap(r1, c1, r2, c2) {
@@ -5863,23 +5896,27 @@
     const { r, c } = dragStart;
     dragStart = null;
     activePointerId = null;
+    // [royal] 특수블록은 한 번 탭(원탭)으로 즉시 발동 (더블탭 폐지) — 1수 차감
+    const tappedSp = specialGrid[r][c];
+    if (tappedSp) {
+      selected = null;
+      busy = true;
+      consumeMove();
+      const matched = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
+      const directMatched = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
+      matched[r][c] = true;
+      if (tappedSp === 'bomb') comboBadgeEl.textContent = '💣 폭탄 발동! 5×5 대폭발!';
+      else if (tappedSp === 'mirror') comboBadgeEl.textContent = '🪩 미러볼 발동! 최다 색 블록 일괄 폭파!';
+      else comboBadgeEl.textContent = tappedSp === 'hrocket' ? '🚀 가로 로켓 발동!' : '🚀 세로 로켓 발동!';
+      expandSpecials(matched);
+      await resolveBoardLoop({ matched, directMatched, spawns: [], hasMatch: true });
+      busy = false;
+      return;
+    }
     if (!selected) {
       selected = { r, c };
       renderBoard();
     } else if (selected.r === r && selected.c === c) {
-      // Double-tap on a rocket or bomb triggers it immediately!
-      if (specialGrid[r][c] && specialGrid[r][c] !== 'mirror') {
-        selected = null;
-        busy = true;
-        consumeMove(); // [difficulty] 더블탭 발동도 1수 차감
-        const matched = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
-        const directMatched = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
-        matched[r][c] = true;
-        expandSpecials(matched);
-        await resolveBoardLoop({ matched, directMatched, spawns: [], hasMatch: true });
-        busy = false;
-        return;
-      }
       selected = null;
       renderBoard();
     } else if (Math.abs(selected.r - r) + Math.abs(selected.c - c) === 1) {
