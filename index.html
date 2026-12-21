@@ -2702,20 +2702,21 @@
 </script>
 <script>
 (() => {
+  // [max100] 1인용 단계 최대 체력 = 단계 시작 체력(STAGE_INIT_HP) → 모든 단계가 100%에서 시작·초기화된다.
   const mkStages = (sid) => [
-    { id: `${sid}_s1`, school_id: sid, stage_num: 1, bldg_name: '행정실', icon: '📋', max_hp: 2500, hp: 2500, destroy_hits: 0, repair_hits: 0 },
-    { id: `${sid}_s2`, school_id: sid, stage_num: 2, bldg_name: '별관', icon: '🔬', max_hp: 4000, hp: 4000, destroy_hits: 0, repair_hits: 0 },
-    { id: `${sid}_s3`, school_id: sid, stage_num: 3, bldg_name: '강당', icon: '🏀', max_hp: 6000, hp: 6000, destroy_hits: 0, repair_hits: 0 },
-    { id: `${sid}_s4`, school_id: sid, stage_num: 4, bldg_name: '본관 교사', icon: '🏫', max_hp: 8500, hp: 8500, destroy_hits: 0, repair_hits: 0 },
-    { id: `${sid}_s5`, school_id: sid, stage_num: 5, bldg_name: '매점', icon: '🏪', max_hp: 12000, hp: 12000, destroy_hits: 0, repair_hits: 0 }
+    { id: `${sid}_s1`, school_id: sid, stage_num: 1, bldg_name: '행정실', icon: '📋', max_hp: 1250, hp: 1250, destroy_hits: 0, repair_hits: 0 },
+    { id: `${sid}_s2`, school_id: sid, stage_num: 2, bldg_name: '별관', icon: '🔬', max_hp: 2000, hp: 2000, destroy_hits: 0, repair_hits: 0 },
+    { id: `${sid}_s3`, school_id: sid, stage_num: 3, bldg_name: '강당', icon: '🏀', max_hp: 3000, hp: 3000, destroy_hits: 0, repair_hits: 0 },
+    { id: `${sid}_s4`, school_id: sid, stage_num: 4, bldg_name: '본관 교사', icon: '🏫', max_hp: 4250, hp: 4250, destroy_hits: 0, repair_hits: 0 },
+    { id: `${sid}_s5`, school_id: sid, stage_num: 5, bldg_name: '매점', icon: '🏪', max_hp: 6000, hp: 6000, destroy_hits: 0, repair_hits: 0 }
   ];
 
   const STAGE_DEFS = [
-    { num: 1, bldg: '행정실', icon: '📋', max: 2500 },
-    { num: 2, bldg: '별관', icon: '🔬', max: 4000 },
-    { num: 3, bldg: '강당', icon: '🏀', max: 6000 },
-    { num: 4, bldg: '본관 교사', icon: '🏫', max: 8500 },
-    { num: 5, bldg: '매점', icon: '🏪', max: 12000 }
+    { num: 1, bldg: '행정실', icon: '📋', max: 1250 },
+    { num: 2, bldg: '별관', icon: '🔬', max: 2000 },
+    { num: 3, bldg: '강당', icon: '🏀', max: 3000 },
+    { num: 4, bldg: '본관 교사', icon: '🏫', max: 4250 },
+    { num: 5, bldg: '매점', icon: '🏪', max: 6000 }
   ];
 
   // 경기도 31개 시·군 (표시 순서)
@@ -2840,9 +2841,28 @@
         regen_rate: raw.regen_rate || 5
       };
     }
-    // legacy nested school/stage objects
+    // legacy nested school/stage objects — [max100] max_hp/단계 정보는 항상 STAGE_DEFS 로 덮어쓰고 hp 는 max 이하로 클램프
+    const legacyOut = raw.schools.map(cs => {
+      const srcStages = Array.isArray(cs.stages) ? cs.stages : [];
+      const stages = STAGE_DEFS.map((sd, idx) => {
+        const st = srcStages.find(x => Number(x && x.stage_num) === sd.num) || srcStages[idx] || {};
+        const rawHp = (st.hp === undefined || st.hp === null) ? sd.max : Number(st.hp);
+        return {
+          id: `${cs.id}_s${sd.num}`,
+          school_id: cs.id,
+          stage_num: sd.num,
+          bldg_name: sd.bldg,
+          icon: sd.icon,
+          max_hp: sd.max,
+          hp: Number.isFinite(rawHp) ? Math.max(0, Math.min(sd.max, rawHp)) : sd.max,
+          destroy_hits: Number(st.destroy_hits || 0),
+          repair_hits: Number(st.repair_hits || 0)
+        };
+      });
+      return Object.assign({}, cs, { stages });
+    });
     return {
-      schools: raw.schools,
+      schools: legacyOut,
       logs: Array.isArray(raw.logs) ? raw.logs : [],
       leaderboard: Array.isArray(raw.leaderboard) ? raw.leaderboard : [],
       regen_rate: raw.regen_rate || 5
@@ -2891,7 +2911,7 @@
   let showGmap = false;
   const BASE_POWER = 22;
 
-  // [single] 개인 진행 기본값: 어떤 학교든 각 건물은 기존 신규 시딩처럼 반값 HP에서 시작
+  // [single][max100] 개인 진행 기본값 = 단계 최대 체력(STAGE_DEFS.max). 모든 건물이 100% 체력에서 시작·초기화된다.
   const STAGE_INIT_HP = { 1: 1250, 2: 2000, 3: 3000, 4: 4250, 5: 6000 };
   const PERSONAL_PREFIX = 'bs_personal_v2_';
   let currentUserId = 'local_guest';
@@ -3063,7 +3083,7 @@
       const hp = [], hits = [], stars = [];
       let dirty = false;
       s.stages.forEach(st => {
-        const init = STAGE_INIT_HP[st.stage_num] !== undefined ? STAGE_INIT_HP[st.stage_num] : Math.floor(st.max_hp / 2);
+        const init = STAGE_INIT_HP[st.stage_num] !== undefined ? STAGE_INIT_HP[st.stage_num] : Number(st.max_hp) || 0;
         const curHp = Number.isFinite(st.hp) ? st.hp : init;
         hp.push(curHp);
         hits.push(Number(st.destroy_hits || 0));
@@ -3080,9 +3100,10 @@
     schools.forEach(s => {
       const saved = map[s.id];
       s.stages.forEach((st, i) => {
-        const init = STAGE_INIT_HP[st.stage_num] !== undefined ? STAGE_INIT_HP[st.stage_num] : Math.floor(st.max_hp / 2);
+        const init = STAGE_INIT_HP[st.stage_num] !== undefined ? STAGE_INIT_HP[st.stage_num] : Number(st.max_hp) || 0;
         let hp = init, hits = 0, stars = 0;
         if (saved) {
+          // [max100] 예전 저장값이 새 최대 체력보다 크면(예: 7019 → 6000) 최대 체력으로 클램프 = 100%
           if (Array.isArray(saved.hp) && Number.isFinite(Number(saved.hp[i]))) hp = Math.max(0, Math.min(st.max_hp, Number(saved.hp[i])));
           if (Array.isArray(saved.hits) && Number.isFinite(Number(saved.hits[i]))) hits = Math.max(0, Number(saved.hits[i]));
           if (Array.isArray(saved.stars) && Number.isFinite(Number(saved.stars[i]))) stars = Math.max(0, Math.min(3, Number(saved.stars[i])));
@@ -3198,7 +3219,7 @@
     return p;
   }
 
-  // 초기 표시부터 공유 스냅샷 HP가 아니라 개인 기본값(반값 HP)을 쓴다
+  // 초기 표시부터 공유 스냅샷 HP가 아니라 개인 기본값(단계 최대 체력 = 시작 체력, 100%)을 쓴다
   applyStageState({});
 
   function showAchToast(msg) {
@@ -3693,7 +3714,7 @@
   function stageInitHp(st) {
     const stageNum = st && st.stage_num !== undefined ? Number(st.stage_num) : Number(activeStageNum);
     if (STAGE_INIT_HP[stageNum] !== undefined) return STAGE_INIT_HP[stageNum];
-    return st && Number.isFinite(Number(st.max_hp)) ? Math.floor(Number(st.max_hp) / 2) : 0;
+    return st && Number.isFinite(Number(st.max_hp)) ? Number(st.max_hp) : 0;
   }
 
   function resetStageHpOnFail(st) {
@@ -4698,7 +4719,7 @@
     } else if (movesLocked) {
       // [fail-reset] 실패 상태(새로고침 복원 포함)에서는 항상 그 단계의 시작 체력(STAGE_INIT_HP) 기준으로 표시
       const targetHp = stageInitHp(st);
-      if (st.hp < targetHp) st.hp = targetHp;
+      if (st.hp !== targetHp) st.hp = targetHp;
       overlayTitleEl.textContent = '⏱️ 이동 수 소진!';
       overlayTitleEl.className = 'overlay-title';
       if (overlaySubEl) overlaySubEl.textContent = failSubText(st);
