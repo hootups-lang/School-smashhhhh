@@ -2901,7 +2901,7 @@
   // 상수로 쉽게 끌 수 있게 모아둔다 (MOVES_ENABLED=false → 턴 제한 전체 해제, 확률은 1.0이 현행).
   const MOVES_ENABLED = true;
   const STAGE_MOVES = { 1: 8, 2: 10, 3: 13, 4: 17, 5: 36 };
-  const SPECIAL_SPAWN_PROB = { 1: 1.0, 2: 0.9, 3: 0.8, 4: 0.7, 5: 0.6 };
+  const SPECIAL_SPAWN_PROB = { 1: 1.0, 2: 0.9, 3: 0.8, 4: 0.7, 5: 0.75 };
   const COMBO_MULT_CAP = 4; // 콤보 배율 상한: 1 + (4-1)*0.45 = ×2.35 (서버 amount 5,000 상한 보호)
   const STAR3_RATIO = 0.35; // 남은 이동 수 비율 >= 35% → ★★★
   const STAR2_RATIO = 0.15; // >= 15% → ★★, 그 외 → ★
