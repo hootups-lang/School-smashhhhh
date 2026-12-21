@@ -3689,16 +3689,22 @@
     return st.hp <= 0;
   }
 
-  // [fail-reset] 이동 수 소진(스테이지 실패): 깎인 체력을 다음 도전으로 승계하지 않고 건물 체력을 최대치(max_hp)로 초기화한다.
+  // [fail-reset] 이동 수 소진(스테이지 실패): 깎인 체력을 다음 도전으로 승계하지 않고 건물 체력을 그 단계의 시작 체력(STAGE_INIT_HP)으로 초기화한다.
+  function stageInitHp(st) {
+    const stageNum = st && st.stage_num !== undefined ? Number(st.stage_num) : Number(activeStageNum);
+    if (STAGE_INIT_HP[stageNum] !== undefined) return STAGE_INIT_HP[stageNum];
+    return st && Number.isFinite(Number(st.max_hp)) ? Math.floor(Number(st.max_hp) / 2) : 0;
+  }
+
   function resetStageHpOnFail(st) {
     if (!st) return false;
     const before = st.hp;
-    st.hp = st.max_hp;
+    st.hp = stageInitHp(st);
     return st.hp !== before;
   }
 
   function failSubText(st) {
-    return `체력이 최대치로 초기화됐어요 ${st.hp} / ${st.max_hp} · 다시 도전하면 처음부터!`;
+    return `체력이 시작 수치로 초기화됐어요 ${st.hp} / ${st.max_hp} · 다시 도전하면 처음부터!`;
   }
 
   function checkMovesExhausted() {
@@ -3710,7 +3716,7 @@
     movesLocked = true;
     selected = null;
     dragStart = null;
-    // [fail-reset] 실패 즉시 체력 초기화 + 개인 localStorage 에 max_hp 로 저장 (새로고침·재방문에도 피해 승계 없음)
+    // [fail-reset] 실패 즉시 체력 초기화(단계 시작 체력 STAGE_INIT_HP) + 개인 localStorage 즉시 저장 (새로고침·재방문에도 피해 승계 없음)
     resetStageHpOnFail(st);
     overlayTitleEl.textContent = '⏱️ 이동 수 소진!';
     overlayTitleEl.className = 'overlay-title';
@@ -3719,7 +3725,7 @@
     overlayNextBtnEl.style.display = '';
     if (overlayShareBtnEl) overlayShareBtnEl.style.display = 'none';
     boardOverlayEl.classList.add('show');
-    comboBadgeEl.textContent = '⏱️ 이동 수를 다 썼어요! 체력 초기화 · 다시 도전해 보세요!';
+    comboBadgeEl.textContent = `⏱️ 이동 수를 다 썼어요! 체력이 시작 수치로 초기화됐어요 (${st.hp} / ${st.max_hp}) · 다시 도전해 보세요!`;
     renderStage();
     if (typeof schedulePlayerSave === 'function') schedulePlayerSave(true);
     else if (typeof savePersonalState === 'function') savePersonalState();
@@ -4690,8 +4696,9 @@
       if (overlayShareBtnEl) overlayShareBtnEl.style.display = '';
       boardOverlayEl.classList.add('show');
     } else if (movesLocked) {
-      // [fail-reset] 실패 상태(새로고침 복원 포함)에서는 항상 최대 체력 기준으로 표시
-      if (st.hp < st.max_hp) st.hp = st.max_hp;
+      // [fail-reset] 실패 상태(새로고침 복원 포함)에서는 항상 그 단계의 시작 체력(STAGE_INIT_HP) 기준으로 표시
+      const targetHp = stageInitHp(st);
+      if (st.hp < targetHp) st.hp = targetHp;
       overlayTitleEl.textContent = '⏱️ 이동 수 소진!';
       overlayTitleEl.className = 'overlay-title';
       if (overlaySubEl) overlaySubEl.textContent = failSubText(st);
@@ -5333,16 +5340,16 @@
     const usedV = new Set();
     const spawnProb = specialSpawnProb(); // [difficulty] 단계별 특수 생성확률
 
-    // 1) 5+ straight line -> Mirror ball
+    // 1) 5+ straight line -> Mirror ball (6색 타일 포함: 5단계 ⚠️ color 5 도 5매치 시 미러볼 생성)
     hRuns.forEach((hr, hi) => {
-      if (hr.len >= 5 && hr.color < 5) {
+      if (hr.len >= 5) {
         usedH.add(hi);
         const [sr, sc] = hr.cells[Math.floor(hr.len / 2)];
         if (Math.random() < spawnProb) spawns.push({ r: sr, c: sc, color: -1, sp: 'mirror' });
       }
     });
     vRuns.forEach((vr, vi) => {
-      if (vr.len >= 5 && vr.color < 5) {
+      if (vr.len >= 5) {
         usedV.add(vi);
         const [sr, sc] = vr.cells[Math.floor(vr.len / 2)];
         if (Math.random() < spawnProb) spawns.push({ r: sr, c: sc, color: -1, sp: 'mirror' });
@@ -5351,7 +5358,7 @@
 
     // 2) Intersecting H & V runs (ㄱ, ㅜ, 十) -> Bomb (3x3)
     hRuns.forEach((hr, hi) => {
-      if (usedH.has(hi) || hr.color >= 5) return;
+      if (usedH.has(hi)) return;
       vRuns.forEach((vr, vi) => {
         if (usedV.has(vi) || vr.color !== hr.color) return;
         if (vr.c >= hr.c1 && vr.c <= hr.c2 && hr.r >= vr.r1 && hr.r <= vr.r2) {
@@ -5362,16 +5369,16 @@
       });
     });
 
-    // 3) 4-in-a-row -> Rocket
+    // 3) 4-in-a-row -> Rocket (6색 타일 포함)
     hRuns.forEach((hr, hi) => {
-      if (!usedH.has(hi) && hr.len === 4 && hr.color < 5) {
+      if (!usedH.has(hi) && hr.len === 4) {
         const hint = hr.cells.find(([r, c]) => swapHints.some(h => h.r === r && h.c === c));
         const [sr, sc] = hint || hr.cells[1];
         if (Math.random() < spawnProb) spawns.push({ r: sr, c: sc, color: hr.color, sp: 'vrocket' });
       }
     });
     vRuns.forEach((vr, vi) => {
-      if (!usedV.has(vi) && vr.len === 4 && vr.color < 5) {
+      if (!usedV.has(vi) && vr.len === 4) {
         const hint = vr.cells.find(([r, c]) => swapHints.some(h => h.r === r && h.c === c));
         const [sr, sc] = hint || vr.cells[1];
         if (Math.random() < spawnProb) spawns.push({ r: sr, c: sc, color: vr.color, sp: 'hrocket' });
@@ -5919,7 +5926,7 @@
 
   overlayNextBtnEl.addEventListener('click', () => {
     if (movesLocked) {
-      // [fail-reset] 다시 도전: 실패한 건물은 체력을 최대치로 초기화하고, 이동 수·보드도 새 판으로 처음부터 시작한다
+      // [fail-reset] 다시 도전: 실패한 건물은 체력을 그 단계의 시작 체력(STAGE_INIT_HP)으로 초기화하고, 이동 수·보드도 새 판으로 처음부터 시작한다
       const st = getActiveStage();
       resetStageHpOnFail(st);
       movesLocked = false;
