@@ -1179,16 +1179,22 @@
 
   .sp-tag {
     position: absolute;
-    top: 3%;
-    right: 5%;
+    top: 2%;
+    right: 3%;
     font-size: clamp(8px, 2.2vw, 11px);
     font-weight: 800;
     line-height: 1.35;
     color: #ffffff;
-    background: rgba(45, 36, 69, 0.78);
+    background: rgba(18, 12, 40, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: 999px;
     padding: 0 4px;
     pointer-events: none !important;
+  }
+
+  /* [special-design] 특수주얼은 발생 타일 색과 무관한 독립 개체(전용 배경·발광 테두리·확대 아이콘) */
+  .cell.sp-tile .tsvg {
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.7)) drop-shadow(0 1px 4px rgba(20, 12, 50, 0.45));
   }
 
   .hint-bar {
@@ -2921,7 +2927,8 @@
   // 상수로 쉽게 끌 수 있게 모아둔다 (MOVES_ENABLED=false → 턴 제한 전체 해제, 확률은 1.0이 현행).
   const MOVES_ENABLED = true;
   const STAGE_MOVES = { 1: 8, 2: 10, 3: 13, 4: 17, 5: 36 };
-  const SPECIAL_SPAWN_PROB = { 1: 1.0, 2: 0.9, 3: 0.8, 4: 0.7, 5: 0.75 };
+  // [special100] 특수주얼 생성 확률 제한 전부 해제 — 1~5단계 모두 100% (4매치 로켓 · ㄱ/ㅜ/十 폭탄 · 5매치 미러볼)
+  const SPECIAL_SPAWN_PROB = { 1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0 };
   const COMBO_MULT_CAP = 4; // 콤보 배율 상한: 1 + (4-1)*0.45 = ×2.35 (서버 amount 5,000 상한 보호)
   const STAR3_RATIO = 0.35; // 남은 이동 수 비율 >= 35% → ★★★
   const STAR2_RATIO = 0.15; // >= 15% → ★★, 그 외 → ★
@@ -4042,7 +4049,7 @@
   /* ---------- 특수 타일 글리프 ---------- */
   function cGlyphRocket(vertical, ink) {
     ink = ink || '#2d2445';
-    const rot = vertical ? 0 : 42;
+    const rot = vertical ? 0 : 90;
     return `<g transform="rotate(${rot} 24 24)">
         <path d="M24 3.5 C31.5 8.5 33.5 18 33.5 27 H14.5 C14.5 18 16.5 8.5 24 3.5 Z" fill="#fff8f0" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
         <circle cx="24" cy="15" r="5" fill="#5fc0ff" stroke="${ink}" stroke-width="1.8"/>
@@ -4057,13 +4064,14 @@
 
   function cGlyphBomb(ink) {
     ink = ink || '#2d2445';
-    return `<path d="M31 11 C33.5 6.5 37 7 38.5 3.5" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M31 11 C33.5 6.5 37 7 38.5 3.5" fill="none" stroke="#c98a56" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="39.5" cy="3.6" r="3.4" fill="#ffe14d" stroke="${ink}" stroke-width="1.4"/>
-      <path d="M40 0.4 L40 1.4 M43.6 3.6 L42.4 3.6 M37 1 L37.8 1.8" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="23" cy="28.5" r="15" fill="#4b4370" stroke="${ink}" stroke-width="3"/>
-      <ellipse cx="17" cy="22.5" rx="4.8" ry="3.2" fill="#ffffff" opacity=".45" transform="rotate(-32 17 22.5)"/>
-      <rect x="25.5" y="9.5" width="8.5" height="6.5" rx="2.2" fill="#9a90d6" stroke="${ink}" stroke-width="2.4" transform="rotate(28 29.7 12.7)"/>`;
+    return `<path d="M31 11 C33.5 6.5 37 7 38.5 3.5" fill="none" stroke="${ink}" stroke-width="4.4" stroke-linecap="round"/>
+      <path d="M31 11 C33.5 6.5 37 7 38.5 3.5" fill="none" stroke="#e3a25c" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="39.8" cy="3.4" r="4.2" fill="#ffe14d" stroke="${ink}" stroke-width="1.5"/>
+      <path d="M40.4 -0.6 L40.4 0.8 M44.6 3.4 L43.1 3.4 M37.2 0.1 L38.1 1.1" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="23" cy="28.5" r="15.5" fill="#dad5f0" stroke="${ink}" stroke-width="3.2"/>
+      <path d="M12 34 Q23 43.5 34 33 Q28 41 20 39.5 Q14 37.5 12 34 Z" fill="#8f87bf" opacity=".6"/>
+      <ellipse cx="17" cy="22.5" rx="5.4" ry="3.4" fill="#ffffff" opacity=".85" transform="rotate(-32 17 22.5)"/>
+      <rect x="25.5" y="9.5" width="9.5" height="7" rx="2.4" fill="#ffb020" stroke="${ink}" stroke-width="2.4" transform="rotate(28 29.7 12.7)"/>`;
   }
 
   function cGlyphMirror(ink) {
@@ -4082,26 +4090,55 @@
       <path d="M41 5 Q42 11 48 12 Q42 13 41 19 Q40 13 34 12 Q40 11 41 5 Z" fill="#fff7c9" stroke="${ink}" stroke-width="1.2"/>`;
   }
 
+  /* ---------- 특수 타일 전용 팔레트 (발생 타일 색과 무관한 독립 개체 디자인) ---------- */
+  const SPJ_PAL = {
+    hrocket: { a: '#9fe8ff', b: '#3b7de6', c: '#132f86', lip: '#071a4d', ink: '#04102e', glow: '#9ff4ff' },
+    vrocket: { a: '#9fe8ff', b: '#3b7de6', c: '#132f86', lip: '#071a4d', ink: '#04102e', glow: '#9ff4ff' },
+    bomb: { a: '#ffb27a', b: '#e2483e', c: '#7a1622', lip: '#3d0a12', ink: '#2a0508', glow: '#ffd166' },
+    mirror: { a: '#ffd1ea', b: '#b79cff', c: '#64b8ff', lip: '#47398a', ink: '#221740', glow: '#ffffff' }
+  };
+
   /* ---------- 타일 전체 SVG (100x100) ---------- */
   function cTileSvg(t, sp) {
     const spIsSpecial = sp === 'hrocket' || sp === 'vrocket' || sp === 'bomb' || sp === 'mirror';
-    const idx = sp === 'mirror' ? 4 : Math.max(0, Math.min(5, t));
+    // [special-design] 특수주얼은 발생 타일 색(t0~t5)을 입히지 않고 전용 배경 + 확대 아이콘으로 그린다.
+    if (spIsSpecial) {
+      const q = SPJ_PAL[sp];
+      const gid = 'spg-' + sp;
+      const hid = 'sph-' + sp;
+      let glyph;
+      if (sp === 'hrocket') glyph = cGlyphRocket(false, q.ink);
+      else if (sp === 'vrocket') glyph = cGlyphRocket(true, q.ink);
+      else if (sp === 'bomb') glyph = cGlyphBomb(q.ink);
+      else glyph = cGlyphMirror(q.ink);
+      const stops = sp === 'mirror'
+        ? `<stop offset="0" stop-color="#ffd1ea"/><stop offset=".35" stop-color="#c7b1ff"/><stop offset=".7" stop-color="#74c4ff"/><stop offset="1" stop-color="#8ff0c9"/>`
+        : `<stop offset="0" stop-color="${q.a}"/><stop offset=".5" stop-color="${q.b}"/><stop offset="1" stop-color="${q.c}"/>`;
+      return `<svg class="tsvg tsvg-special" viewBox="0 0 100 100" aria-hidden="true" focusable="false">`
+        + `<defs>`
+        + `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>`
+        + `<radialGradient id="${hid}" cx=".5" cy=".14" r=".66"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></radialGradient>`
+        + `</defs>`
+        + `<ellipse cx="50" cy="95.4" rx="41" ry="4.2" fill="#1a1038" opacity=".32"/>`
+        + `<rect x="5" y="8" width="90" height="88" rx="27" fill="${q.lip}" stroke="${q.ink}" stroke-width="3.2"/>`
+        + `<rect x="5" y="3" width="90" height="88" rx="27" fill="url(#${gid})" stroke="${q.ink}" stroke-width="4"/>`
+        + `<rect x="5" y="3" width="90" height="88" rx="27" fill="url(#${hid})"/>`
+        + `<rect x="10" y="8" width="80" height="78" rx="22" fill="none" stroke="${q.glow}" stroke-width="3" opacity=".92"/>`
+        + `<path d="M16 18 Q26 10 40 9" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".55"/>`
+        + `<g transform="translate(50,49) scale(1.40) translate(-24,-24)">${glyph}</g>`
+        + `<rect class="tsel" x="2.5" y="0.5" width="95" height="93" rx="29" fill="none"/>`
+        + `</svg>`;
+    }
+    const idx = Math.max(0, Math.min(5, t));
     const p = CTJ_PAL[idx];
     const gid = 'ctg' + idx;
     const hid = 'cth' + idx;
-    const ink = sp === 'mirror' ? '#2d2445' : p.ink;
-    let glyph;
-    if (sp === 'hrocket') glyph = cGlyphRocket(false, ink);
-    else if (sp === 'vrocket') glyph = cGlyphRocket(true, ink);
-    else if (sp === 'bomb') glyph = cGlyphBomb(ink);
-    else if (sp === 'mirror') glyph = cGlyphMirror(ink);
-    else glyph = cGlyph(t, ink);
+    const ink = p.ink;
+    const glyph = cGlyph(t, ink);
 
-    const rainbow = sp === 'mirror'
-      ? `<stop offset="0" stop-color="#ffb8d8"/><stop offset=".35" stop-color="#c7b1ff"/><stop offset=".7" stop-color="#98d6ff"/><stop offset="1" stop-color="#a4f0d4"/>`
-      : `<stop offset="0" stop-color="${p.a}"/><stop offset=".48" stop-color="${p.b}"/><stop offset="1" stop-color="${p.c}"/>`;
+    const rainbow = `<stop offset="0" stop-color="${p.a}"/><stop offset=".48" stop-color="${p.b}"/><stop offset="1" stop-color="${p.c}"/>`;
 
-    const lipCol = sp === 'mirror' ? '#6a54c4' : p.lip;
+    const lipCol = p.lip;
     return `<svg class="tsvg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">`
       + `<defs>`
       + `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">${rainbow}</linearGradient>`
@@ -4115,7 +4152,6 @@
       + `<ellipse cx="24" cy="25" rx="4.2" ry="2.2" fill="#ffffff" opacity=".7" transform="rotate(-35 24 25)"/>`
       + `<rect x="10.5" y="7.5" width="79" height="79" rx="22" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="2.2"/>`
       + `<g transform="translate(26,25)">${glyph}</g>`
-      + (spIsSpecial ? `<rect x="11" y="8" width="78" height="78" rx="21" fill="none" stroke="#ffe066" stroke-width="2.6"/>` : '')
       + `<rect class="tsel" x="3.5" y="0.5" width="93" height="93" rx="28" fill="none"/>`
       + `</svg>`;
   }
@@ -5467,9 +5503,8 @@
         const t = grid[r][c];
         const sp = specialGrid[r][c];
         const cell = document.createElement('div');
-        const colorClass = sp === 'mirror' ? 'special-mirror' : `t${Math.max(0, t)}`;
-        const spClass = sp ? ` special-${sp}` : '';
-        cell.className = `cell ${colorClass}${spClass}` +
+        const colorClass = sp ? `sp-tile special-${sp}` : `t${Math.max(0, t)}`;
+        cell.className = `cell ${colorClass}` +
           (selected && selected.r === r && selected.c === c ? ' selected' : '') +
           (matchedMask && matchedMask[r][c] ? ' matched' : '');
         let tileHtml = cTileSvg(t, sp);
@@ -5483,6 +5518,8 @@
         }
         cell.dataset.r = r;
         cell.dataset.c = c;
+        cell.dataset.color = String(t);
+        cell.dataset.sp = sp || '';
         if (fallMap && fallMap[r][c] > 0) {
           cell.style.transition = 'none';
           cell.style.transform = `translateY(-${fallMap[r][c] * 108}%)`;
