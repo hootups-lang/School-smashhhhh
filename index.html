@@ -4715,8 +4715,8 @@
     scorePillEl.textContent = `SCORE ${score}`;
 
     hintBarEl.textContent = st.stage_num === 5
-      ? '👑 매점 BOSS! 특수블록 탭·스왑 발동 (4매치🚀·L/T자💣 5×5·5매치🪩·합체폭발!)'
-      : '특수블록 한 번 탭·스왑 발동! (4매치🚀·L/T자💣 5×5·5매치🪩)';
+      ? '👑 매점 BOSS! 특수블록 탭·스왑 발동 (4매치🚀·L/T자💣 4×4·5매치🪩·합체폭발!)'
+      : '특수블록 한 번 탭·스왑 발동! (4매치🚀·L/T자💣 4×4·5매치🪩)';
 
     const allDestroyed = s.stages.every(x => x.hp <= 0);
     if (overlayShareBtnEl) overlayShareBtnEl.style.display = 'none';
@@ -5347,8 +5347,8 @@
       } else if (sp === 'vrocket') {
         for (let rr = 0; rr < SIZE; rr++) mark(rr, c);
       } else if (sp === 'bomb') {
-        // [royal] 폭탄(TNT) 반경 2칸 = 5×5 범위
-        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) mark(r + dr, c + dc);
+        // [bomb4x4] 폭탄(TNT) = 4×4 범위 (dr -1..2, dc -1..2, 최대 16칸)
+        for (let dr = -1; dr <= 2; dr++) for (let dc = -1; dc <= 2; dc++) mark(r + dr, c + dc);
       } else if (sp === 'mirror') {
         // [royal] 미러볼 = 보드에서 가장 많은 일반 색(0~4) 블록 전부 제거 (color 5 함정 제외)
         const targetColor = mostCommonNormalColor();
@@ -5515,7 +5515,7 @@
           (matchedMask && matchedMask[r][c] ? ' matched' : '');
         let tileHtml = cTileSvg(t, sp);
         if (sp === 'hrocket' || sp === 'vrocket' || sp === 'bomb') {
-          tileHtml += `<span class="sp-tag">${sp === 'bomb' ? '5×5' : (sp === 'hrocket' ? '↔' : '↕')}</span>`;
+          tileHtml += `<span class="sp-tag">${sp === 'bomb' ? '4×4' : (sp === 'hrocket' ? '↔' : '↕')}</span>`;
         }
         cell.innerHTML = tileHtml;
         if (matchedMask && matchedMask[r][c] && popBudget > 0) {
@@ -5792,7 +5792,7 @@
     const sc = sp1 ? c1 : c2;
     const sp = sp1 || sp2;
     matched[sr][sc] = true;
-    if (sp === 'bomb') comboBadgeEl.textContent = '💣 폭탄 발동! 5×5 대폭발!';
+    if (sp === 'bomb') comboBadgeEl.textContent = '💣 폭탄 발동! 4×4 대폭발!';
     else comboBadgeEl.textContent = '🚀 로켓 발동!';
     expandSpecials(matched);
     await resolveBoardLoop({ matched, directMatched, spawns: [], hasMatch: true });
@@ -5905,7 +5905,7 @@
       const matched = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
       const directMatched = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
       matched[r][c] = true;
-      if (tappedSp === 'bomb') comboBadgeEl.textContent = '💣 폭탄 발동! 5×5 대폭발!';
+      if (tappedSp === 'bomb') comboBadgeEl.textContent = '💣 폭탄 발동! 4×4 대폭발!';
       else if (tappedSp === 'mirror') comboBadgeEl.textContent = '🪩 미러볼 발동! 최다 색 블록 일괄 폭파!';
       else comboBadgeEl.textContent = tappedSp === 'hrocket' ? '🚀 가로 로켓 발동!' : '🚀 세로 로켓 발동!';
       expandSpecials(matched);
